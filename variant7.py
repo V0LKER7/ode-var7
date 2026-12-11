@@ -1,191 +1,162 @@
-import argparse
-import csv
-import json
 from math import ceil, exp, expm1, isfinite
 
-DEFAULTS = dict(K0=10, scale=1, A=3, alpha=0.6, s=0.35, delta=0.1)
-STUDY_VALUES = {
-    's': (0.05, 0.35, 0.65),
-    'delta': (0.05, 0.1, 0.25),
-    'A': (1.5, 3, 4.5),
-    'K0': (5, 10, 20),
-}
+from matplotlib import pyplot as plt
+
+PARAMETERS = dict(A=3.0, alpha=0.6, scale=1.0, s=0.35, delta=0.1)
+K0, T_MAX, H = 10.0, 10.0, 0.5
 
 
-def flows(k, p):
-    y = p['A'] * (k / p['scale']) ** p['alpha']
-    return y, p['s'] * y, p['delta'] * k
+def production(k, p):
+    return p['A'] * (k / p['scale']) ** p['alpha']
 
 
 def capital_rate(k, p):
-    _, investment, depreciation = flows(k, p)
-    return investment - depreciation
+    if not isfinite(k) or k < 0:
+        raise ValueError('Капитал вышел из области K ≥ 0; уменьшите шаг')
+    return p['s'] * production(k, p) - p['delta'] * k
 
 
-def linear_terms(t, p):
-    q, delta = 1 - p['alpha'], p['delta']
-    exponent = -q * delta * t
-
-    gain = -expm1(exponent) / delta if delta else q * t
-    return p['K0'] ** q * exp(exponent), gain * p['A'] / p['scale'] ** p['alpha']
+def euler(k, h, p):
+    return k + h * capital_rate(k, p)
 
 
-def exact_capital(t, p):
-    if p['K0'] == 0:
+def rk4(k, h, p):
+    k1 = capital_rate(k, p)
+    k2 = capital_rate(k + h * k1 / 2, p)
+    k3 = capital_rate(k + h * k2 / 2, p)
+    k4 = capital_rate(k + h * k3, p)
+    return k + h * (k1 + 2 * k2 + 2 * k3 + k4) / 6
+
+
+def solve(method, k0, duration, h, refinement, p):
+    if not all(map(isfinite, (*p.values(), k0, duration, h))):
+        raise ValueError('Исходные данные должны быть конечными')
+    if not (p['A'] >= 0 and p['scale'] > 0 and p['delta'] >= 0
+            and 0 < p['alpha'] < 1 and 0 <= p['s'] <= 1
+            and k0 >= 0 and duration >= 0 and h > 0 and refinement > 0):
+        raise ValueError('Нарушены ограничения модели или сетки')
+    times, capitals = [0.0], [k0]
+    for i in range(ceil(duration / h)):
+        start, end = times[-1], min((i + 1) * h, duration)
+        step = (end - start) / refinement
+        for j in range(1, refinement + 1):
+            k = method(capitals[-1], step, p)
+            if not isfinite(k) or k < 0:
+                raise ValueError('Капитал вышел из области K ≥ 0; уменьшите шаг')
+            times.append(end if j == refinement else start + j * step)
+            capitals.append(k)
+        if end == duration:
+            break
+    return times, capitals
+
+
+def transformed_factors(t, p):
+    power = 1 - p['alpha']
+    exponent = -power * p['delta'] * t
+    decay = exp(exponent)
+    accumulation = -expm1(exponent) / p['delta'] if p['delta'] else power * t
+    gain = p['A'] * accumulation / p['scale'] ** p['alpha']
+    return decay, gain
+
+
+def exact_capital(t, k0, p):
+    if k0 == 0:
         return 0.0
-    constant, coefficient = linear_terms(t, p)
-    return (constant + coefficient * p['s']) ** (1 / (1 - p['alpha']))
+    power = 1 - p['alpha']
+    decay, gain = transformed_factors(t, p)
+    return (decay * k0 ** power + p['s'] * gain) ** (1 / power)
 
 
-def equilibrium_capital(p):
-    if p['delta'] == 0 or p['s'] * p['A'] == 0:
+def growth_threshold(k, p):
+    income = production(k, p)
+    return p['delta'] * k / income if income else None
+
+
+def equilibrium(p):
+    if p['s'] * p['A'] == 0 or p['delta'] == 0:
         return None
-    ratio = p['s'] * p['A'] / (p['delta'] * p['scale'] ** p['alpha'])
-    return ratio ** (1 / (1 - p['alpha']))
+    coefficient = p['s'] * p['A'] / p['scale'] ** p['alpha']
+    return (coefficient / p['delta']) ** (1 / (1 - p['alpha']))
 
 
-def tripling_target(p):
-    goal = 3 * p['K0']
-    constant, coefficient = linear_terms(5, p)
-    if p['K0'] == 0:
-        required = 0.0
-    elif coefficient == 0:
-        required = None
-    else:
-        required = max(0.0, (goal ** (1 - p['alpha']) - constant) / coefficient)
-    return dict(goal=goal, s_required=required,
-                feasible=required is not None and required <= 1,
-                k_at_max=exact_capital(5, {**p, 's': 1}),
-                k_at_current=exact_capital(5, p))
-
-
-def euler_step(f, k, h):
-    return k + h * f(k)
-
-
-def rk4_step(f, k, h):
-    k1 = f(k)
-    k2 = f(k + h * k1 / 2)
-    k3 = f(k + h * k2 / 2)
-    k4 = f(k + h * k3)
-    return k + h / 6 * (k1 + 2 * k2 + 2 * k3 + k4)
-
-
-def validate(p, years, h):
-    if not all(isfinite(value) for value in p.values()):
-        raise ValueError('Все параметры должны быть конечными.')
-    if not (p['K0'] >= 0 and p['scale'] > 0 and p['A'] >= 0 and
-            0 < p['alpha'] < 1 and 0 <= p['s'] <= 1 and p['delta'] >= 0):
-        raise ValueError('Нужно K₀ ≥ 0, K∗ > 0, A ≥ 0, 0 < α < 1, 0 ≤ s ≤ 1, δ ≥ 0.')
-    if not (isfinite(years) and isfinite(h) and years > 0 and h > 0):
-        raise ValueError('Горизонт и шаг должны быть конечными и положительными.')
-    if h * p['delta'] > 1:
-        raise ValueError('Для сравнения выберите h·δ ≤ 1 (ограничение численного расчёта).')
-    if years / h > 20_000:
-        raise ValueError('Допустимо не более 20 000 базовых шагов.')
-
-
-def numerical_capital(step, f, initial, times, parts):
-    k = initial
-    values = [k]
-    for left, right in zip(times, times[1:]):
-        dt = (right - left) / parts
-        for _ in range(parts):
-            k = step(f, k, dt)
-        if not isfinite(k) or k < 0:
-            raise ArithmeticError('Численная траектория вышла из области K ≥ 0; уменьшите шаг.')
-        values.append(k)
-    return values
-
-
-def one_factor_studies(years):
-    return {
-        key: [dict(value=v, K=exact_capital(years, {**DEFAULTS, key: v})) for v in values]
-        for key, values in STUDY_VALUES.items()
-    }
-
-
-def calculate(p, years=10, h=1):
-    validate(p, years, h)
-    steps = max(1, ceil(years / h))
-    times = [j * h for j in range(steps) if j * h < years]
-    times.append(years)
-    rows = []
-    for t in times:
-        k = exact_capital(t, p)
-        y, i, d = flows(k, p)
-        rows.append(dict(t=t, K=k, Y=y, I=i, D=d))
-
-    def f(k):
-        return capital_rate(k, p)
-
-    errors = {}
-    for method, step in (('Euler', euler_step), ('RK4', rk4_step)):
-        for parts in (1, 2, 4):
-            column = f'{method}_{parts}'
-            values = numerical_capital(step, f, p['K0'], times, parts)
-            for row, k in zip(rows, values):
-                row[column] = k
-            errors[column] = max(abs(row[column] - row['K']) for row in rows)
-
-    convergence = [dict(h=h/n, euler=errors[f'Euler_{n}'], rk4=errors[f'RK4_{n}'])
-                   for n in (1, 2, 4)]
-    return dict(end=rows[-1], start=rows[0], equilibrium=equilibrium_capital(p),
-                growth=capital_rate(p['K0'], p), target=tripling_target(p),
-                convergence=convergence, studies=one_factor_studies(years), rows=rows)
-
-
-def print_report(p, data):
-    end, target = data['end'], data['target']
-    print('РГР по ОДУ · Вариант 7 · Динамика капитала предприятия')
-    print('Дано: K₀={K0:g}; K∗={scale:g} млн руб.; A={A:g} млн руб./год; '
-          'α={alpha:g}; s={s:g}; δ={delta:g} год⁻¹.'.format(**p))
-    print('Найти: K, Y, I; влияние параметров; условия роста, равновесие и минимальную долю для K(5) ≥ 3K₀.')
-    print('Решение: K′ = I − D = sA(K/K∗)^α − δK. При K>0 замена u=K^(1−α) даёт линейное ОДУ.')
-    print(f'1. Через {end["t"]:g} лет: K={end["K"]:.6f} млн руб.; Y={end["Y"]:.6f}; I={end["I"]:.6f} млн руб./год.')
-    print('2. Однофакторные опыты: меняется только указанный параметр исходного варианта.')
-    for key, entries in data['studies'].items():
-        print(f'   {key}: ' + '; '.join(f'{r["value"]:g} → {r["K"]:.4f} млн руб.' for r in entries))
-    print(f'3. Знак K′ определяется сравнением I и D. При t=0: K′={data["growth"]:+.6f} млн руб./год.')
-    eq = data['equilibrium']
-    print('4. Положительное равновесие: ' + (f'{eq:.6f} млн руб.' if eq is not None else 'нет изолированного положительного равновесия.') + ' Нуль — равновесие.')
-    if p['s'] * p['A'] == 0 and p['delta'] == 0:
-        print('   При I=D=0 любое значение капитала — равновесие.')
-    print(f'5. Цель: K(5) ≥ {target["goal"]:.6f} млн руб.; при s=100% K(5)={target["k_at_max"]:.6f} млн руб.')
-    print('   Ответ: ' + (f's_min={100 * target["s_required"]:.9f} %.' if target['feasible'] else 'цель недостижима при 0 ≤ s ≤ 1.'))
-    if not p['K0']:
-        print('   При K₀=0 в выбранной модели K(t)=0; сравнение с 3K₀ формально, фактического роста нет.')
-    print('Проверка методов: max |K_числ − K_точн| на общих узлах (млн руб.).')
-    print('  Шаг        Эйлер          РК4')
-    for r in data['convergence']:
-        print(f'  {r["h"]:<10g} {r["euler"]:<14.6g} {r["rk4"]:.6g}')
+def minimum_share(k0, target, time, p):
+    if k0 == 0 or time == 0:
+        return 0.0 if target <= k0 else None
+    power = 1 - p['alpha']
+    decay, gain = transformed_factors(time, p)
+    if gain == 0:
+        return 0.0 if target <= exact_capital(time, k0, p) else None
+    share = (target ** power - decay * k0 ** power) / gain
+    return max(0.0, share) if share <= 1 else None
 
 
 def main():
-    parser = argparse.ArgumentParser(
-        description='РГР по ОДУ, вариант 7. Денежная единица — млн руб., время — годы.'
+    p = PARAMETERS
+    fig, axes = plt.subplots(3, 1, sharex=True, layout='constrained')
+    fig.suptitle('Капитал, доход и инвестиции')
+    print('Максимальная ошибка K на общих узлах, млн руб.')
+    print('Метод                h          h/2          h/4')
+    for method, name in ((euler, 'Эйлер'), (rk4, 'Рунге — Кутта')):
+        errors = []
+        for refinement in (1, 2, 4):
+            times, capitals = solve(method, K0, T_MAX, H, refinement, p)
+            errors.append(max(abs(k - exact_capital(t, K0, p)) for t, k in
+                              zip(times[::refinement], capitals[::refinement])))
+            if refinement == 1:
+                incomes = [production(k, p) for k in capitals]
+                investments = [p['s'] * y for y in incomes]
+                for ax, values in zip(axes, (capitals, incomes, investments)):
+                    ax.plot(times, values, 'o', ms=3, label=name)
+        print(f'{name:17s}' + ''.join(f'{error:13.6g}' for error in errors))
+
+    exact = [exact_capital(t, K0, p) for t in times]
+    incomes = [production(k, p) for k in exact]
+    for ax, values, label in zip(axes, (exact, incomes, [p['s'] * y for y in incomes]),
+                                 ('K, млн руб.', 'Y, млн руб./год', 'I, млн руб./год')):
+        ax.plot(times, values, label='Точное решение')
+        ax.set_ylabel(label)
+        ax.grid(alpha=0.3)
+        ax.legend()
+    axes[-1].set_xlabel('t, годы')
+
+    fig, axes = plt.subplots(2, 2, layout='constrained')
+    fig.suptitle('Влияние параметров и начального капитала')
+    studies = (
+        ('s', 's, доля', (0.15, p['s'], 0.60)),
+        ('delta', 'δ, 1/год', (0.05, p['delta'], 0.20)),
+        ('A', 'A, млн руб./год', (2.0, p['A'], 4.0)),
+        ('K0', 'K₀, млн руб.', (5.0, K0, 20.0)),
     )
-    for name, value in DEFAULTS.items():
-        parser.add_argument('--' + name, type=float, default=value)
-    parser.add_argument('--years', type=float, default=10, help='горизонт, лет')
-    parser.add_argument('--h', type=float, default=1, help='базовый шаг, лет')
-    parser.add_argument('--json', action='store_true', help='вывести все результаты в JSON')
-    parser.add_argument('--csv', metavar='FILE', help='сохранить траектории на общих узлах')
-    args = parser.parse_args()
-    try:
-        p = {name: getattr(args, name) for name in DEFAULTS}
-        data = calculate(p, args.years, args.h)
-        if args.csv:
-            with open(args.csv, 'w', encoding='utf-8-sig', newline='') as file:
-                writer = csv.DictWriter(file, fieldnames=data['rows'][0])
-                writer.writeheader()
-                writer.writerows(data['rows'])
-        if args.json:
-            print(json.dumps(data, ensure_ascii=False, allow_nan=False))
-        else:
-            print_report(p, data)
-    except (ValueError, ArithmeticError, OSError) as exc:
-        parser.error(str(exc))
+    for ax, (key, title, values) in zip(axes.flat, studies):
+        for value in values:
+            k0, params = (value, p) if key == 'K0' else (K0, {**p, key: value})
+            ax.plot(times, [exact_capital(t, k0, params) for t in times], label=f'{value:g}')
+        ax.set(xlabel='t, годы', ylabel='K, млн руб.')
+        ax.grid(alpha=0.3)
+        ax.legend(title=title)
+
+    print(f'K({T_MAX:g}) = {exact[-1]:.6f} млн руб. (точно)')
+    print('При Y(K) > 0: рост при s > δK/Y(K), спад при s < δK/Y(K).')
+    threshold = growth_threshold(K0, p)
+    if threshold is not None:
+        print(f'Порог доли при начальном капитале: {threshold:.6%}')
+    print('K = 0 — равновесие (при нулевом капитале принято отсутствие запуска).')
+    stationary = equilibrium(p)
+    if stationary is not None:
+        print(f'Положительное равновесие: {stationary:.6f} млн руб.')
+        print('При исходной доле положительный капитал растёт ниже равновесия и падает выше него.')
+    elif p['delta'] == 0 and p['s'] * p['A'] == 0:
+        print('Без инвестиций и амортизации любое значение K — равновесие.')
+    else:
+        print('Положительного равновесия нет.')
+    share = minimum_share(K0, 3 * K0, 5, p)
+    if share is None:
+        print('Утроение за 5 лет недостижимо при 0 ≤ s ≤ 1.')
+    else:
+        capital = exact_capital(5, K0, {**p, 's': share})
+        print(f'Минимальная доля для утроения за 5 лет: {share:.9%}; K(5) = {capital:.6f} млн руб.')
+    print('Модель предполагает постоянные параметры, без внешнего финансирования и шоков.')
+    plt.show()
 
 
 if __name__ == '__main__':

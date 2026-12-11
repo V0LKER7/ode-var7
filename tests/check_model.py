@@ -1,9 +1,10 @@
 
 import argparse
+import importlib.util
 import json
 import math
 import subprocess
-import sys
+
 from dataclasses import dataclass, replace, fields
 from decimal import Decimal as D, ROUND_CEILING, getcontext
 
@@ -208,30 +209,45 @@ def check(p, case, py, observed=None):
             assert observed['horizon'] == max(10, math.ceil(time))
             assert abs(observed['capAtHorizon'] - float(ke)) <= .01*float(ke)
     if py:
-        t, h = D('10.3'), min(D('.7'), ONE/p.delta) if p.delta else D('.7')
-        args = [v for field in fields(P) for v in ('--'+field.name, str(getattr(p, field.name)))]
-        r = json.loads(subprocess.check_output([sys.executable, py, '--json', '--years', str(t), '--h', str(h), *args]))
-        close(r['end']['t'], t)
-        close(r['end']['K'], capital(p, t))
-        close(r['growth'], dp0)
-        assert (r['equilibrium'] is None) == (ke is None)
-        if ke is not None:
-            close(r['equilibrium'], ke)
-        close(r['target']['k_at_max'], kmax)
-        close(r['target']['k_at_current'], k5)
-        if p.K0:
-            assert r['target']['feasible'] == possible
-            assert (r['target']['s_required'] is None) == (required is None)
-            if required is not None:
-                close(r['target']['s_required'], required)
-        else:
-            assert r['target']['feasible'] and r['target']['s_required'] == 0
+        params = {name: float(getattr(p, name)) for name in ('A', 'alpha', 'scale', 's', 'delta')}
+        k0 = float(p.K0)
+        close(py.exact_capital(10.3, k0, params), capital(p, D('10.3')))
+        close(py.capital_rate(k0, params), dp0)
+        for actual, expected in (
+            (py.growth_threshold(k0, params), s0),
+            (py.equilibrium(params), ke),
+            (py.minimum_share(k0, 3 * k0, 5, params), (required if possible else None) if k0 else 0),
+        ):
+            assert (actual is None) == (expected is None), (case, actual, expected)
+            if expected is not None:
+                close(actual, expected)
+        close(py.exact_capital(5, k0, params), k5)
+        close(py.exact_capital(5, k0, {**params, 's': 1}), kmax)
     return dict(case=case, p={f.name:str(getattr(p,f.name)) for f in fields(P)},
                 s_start_pct=fmt_percent(s0), s_at_10_pct=fmt_percent(s10), derivative_start=rounded(dp0), derivative_at_10=rounded(dp10),
                 K5=rounded(k5), K10=rounded(k10), K5_at_s_max=rounded(kmax), K_eq=rounded(ke), t_near_1pct=rounded(time),
                 t_near_ceil_century=rounded((time*100).to_integral_value(rounding=ROUND_CEILING)/100) if time is not None else None,
                 K5_tripling_pct=fmt_percent(required), K5_tripling_possible=possible, K5_applied_pct=fmt_percent(applied),
                 K5_tripling_current=bool(p.K0 and k5 >= 3*p.K0))
+
+
+def check_numerical_methods(py):
+    p = P()
+    duration, h = 2.35, 0.7
+    k0 = float(p.K0)
+    params = py.PARAMETERS
+    for method, ratio_min in ((py.euler, 1.8), (py.rk4, 12)):
+        errors = []
+        for parts in (1, 2, 4):
+            times, values = py.solve(method, k0, duration, h, parts, params)
+            nodes = times[::parts]
+            assert len(nodes) == 5
+            for actual, expected in zip(nodes, (0, 0.7, 1.4, 2.1, duration)):
+                close(actual, expected)
+            assert times[-1] == duration
+            errors.append(max(abs(k - float(capital(p, D(str(t)))))
+                              for t, k in zip(nodes, values[::parts])))
+        assert all(coarse > ratio_min * fine > 0 for coarse, fine in zip(errors, errors[1:]))
 
 
 def main():
@@ -242,9 +258,17 @@ def main():
     ap.add_argument('--compare-html', metavar='INDEX', help='execute Concept A math in Node, not browser UI')
     ap.add_argument('--json', action='store_true')
     args = ap.parse_args()
+    py = None
+    if args.compare_python:
+        spec = importlib.util.spec_from_file_location('variant7_solution', args.compare_python)
+        if spec is None or spec.loader is None:
+            ap.error('Укажите путь к Python-файлу решения.')
+        py = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(py)
+        check_numerical_methods(py)
     stage = load_html_probe(args.compare_html) if args.compare_html else None
     observations = stage['result'] if stage else {}
-    results = {case:check(p, case, args.compare_python, observations.get(case)) for case,p in CASES.items()}
+    results = {case:check(p, case, py, observations.get(case)) for case,p in CASES.items()}
     base, low, high = (results[k] for k in ('base','s_low','s_high'))
     assert low['s_start_pct'] == base['s_start_pct'] == high['s_start_pct']
     assert D(low['s_at_10_pct']) < D(base['s_at_10_pct']) < D(high['s_at_10_pct'])
@@ -268,7 +292,7 @@ def main():
             positive_rounded_to_zero = [case for case,v in observations.items() if v['eq']['k'] and v['eqDisplay']=='0']
             if positive_rounded_to_zero:
                 print('DISPLAY WARNING: positive equilibrium rendered as 0:', ', '.join(positive_rounded_to_zero))
-        print(f'PASS: {len(results)} scenarios; independent model & assertions' + (' + Python CLI comparison' if args.compare_python else '') + (' + HTML math/Node comparison' if stage else ''))
+        print(f'PASS: {len(results)} scenarios; independent model & assertions' + (' + Python comparison' if py else '') + (' + HTML math/Node comparison' if stage else ''))
 
 
 if __name__ == '__main__':
