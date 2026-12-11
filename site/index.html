@@ -1,0 +1,300 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Динамика капитала · Расчётная книга · Вариант VII</title>
+<style>
+:root{color-scheme:light;--paper:#f9f6ec;--desk:#e9e4d7;--ink:#253027;--muted:#595c50;--rule:#b6af9b;--grid:#dcd6c7;--green:#204d3d;--red:#8a3941;--ochre:#825521;--blue:#284e71;--accent:var(--green);--serif:Georgia,'Liberation Serif','DejaVu Serif',serif;--sans:'Trebuchet MS','Liberation Sans','DejaVu Sans',sans-serif;--mono:'Liberation Mono','DejaVu Sans Mono',monospace}
+*{box-sizing:border-box}body{margin:0;color:var(--ink);background:var(--desk);font:15px/1.45 var(--sans);font-variant-numeric:tabular-nums}button,input,select{font:inherit;color:inherit}button,select{cursor:pointer}button{border:1px solid var(--rule);background:transparent;padding:0 12px;min-height:44px;font-size:13px;font-weight:700}button:hover{background:#7c70491a}button:disabled{opacity:.55;cursor:not-allowed}button[aria-pressed=true],.solid{background:var(--accent);border-color:var(--accent);color:var(--paper)}:focus-visible{outline:2px solid #a04816;outline-offset:3px}input[type=range]{accent-color:var(--accent);width:100%;margin:0;cursor:pointer;min-height:44px}input[type=text],select{background:var(--paper);border:1px solid var(--rule);border-radius:0;padding:5px 8px;min-height:44px;min-width:0}input[type=text]{text-align:right;width:100%;font-family:var(--mono)}input[aria-invalid=true]{border:2px solid var(--red)}h1,h2,h3,p,figure,dl,dd{margin:0}h1,h2,h3{font-family:var(--serif);font-weight:500;line-height:1.04}h1{font-size:clamp(34px,4vw,61px);letter-spacing:-.043em}h2{font-size:31px;letter-spacing:-.023em}h3{font-size:23px}small,.small{font-size:12px;color:var(--muted)}.eyebrow{font:700 11px/1.3 var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}.serial{font:700 12px/1.3 var(--mono);letter-spacing:.08em}.sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}[hidden]{display:none!important}.linebtn{border-color:transparent;text-decoration:underline;text-underline-offset:3px;padding-inline:5px}.actions{display:flex;flex-wrap:wrap;gap:7px;align-items:center}.skip{position:absolute;z-index:20;top:3px;left:8px;transform:translateY(-150%);background:var(--paper);padding:10px;color:var(--green)}.skip:focus{transform:none}
+.chooser{background:#e2ddd0;border-bottom:1px solid var(--rule);display:flex;align-items:center;justify-content:space-between;padding:0 max(20px,calc((100vw - 1360px)/2));gap:16px}.chooser>span{padding-inline:3px;white-space:nowrap}.chooser div{display:flex;min-width:0}.chooser button{padding-inline:16px;border:0;border-bottom:2px solid transparent;color:#4a4b41;white-space:nowrap}.chooser button[aria-pressed=true]{color:#1f382c;background:#f9f6ec;border-color:#1f382c}.chooser b{font:700 11px var(--mono);margin-right:5px}.stage{max-width:1360px;margin:26px auto 0}.stamp{position:relative;display:grid;place-items:center;width:108px;height:91px;color:var(--accent);flex:none}.stamp svg{position:absolute;inset:0;width:100%;height:100%}.stamp b{font:500 27px/1 var(--serif);border:1px solid currentColor;background:var(--paper);padding:4px 8px}.tasknav{display:grid;gap:1px}.tasknav button{display:flex;align-items:center;text-align:left;gap:11px;width:100%;border:0}.tasknav i{font:700 11px var(--mono);font-style:normal;flex:none;min-width:17px}.mobilebar{display:none}.footer{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;color:var(--muted);font-size:12px;padding:10px 0;border-top:1px solid var(--rule);margin-top:22px}.footer button{font-size:12px}
+/* Динамика: одна линейка времени для всех представлений. */
+.metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-block:1px solid var(--rule)}.metrics>div{padding:10px 11px;min-width:0}.metrics>div:first-child{padding-left:0}.metrics>div+div{border-left:1px solid var(--rule)}.metrics dt{font-size:12px;color:var(--muted)}.metrics dd{font:500 clamp(20px,3vw,34px)/1.15 var(--serif);overflow-wrap:anywhere;letter-spacing:-.025em}.metrics>div:first-child dd{color:var(--accent)}.metrics small{display:block;font-size:11px}.modes{display:flex;gap:5px;flex-wrap:wrap}.modes button{min-height:44px;padding-inline:10px}.panelhead{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.chart-unit{margin-top:5px;color:var(--muted);font:12px var(--sans)}.chart{width:100%;height:276px;display:block;cursor:crosshair;touch-action:pan-y}.chart text{fill:var(--muted);font:11px var(--mono)}.legend{font-size:12px;display:flex;gap:5px 14px;flex-wrap:wrap;align-items:center;min-height:26px;color:var(--ink)}.legend span{display:inline-flex;align-items:center;gap:5px}.legend svg{width:30px;height:12px;overflow:visible}.time{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;border-top:1px solid var(--rule);margin-top:8px;color:var(--muted);font-size:13px}.time output{font:700 12px var(--mono);color:var(--ink);min-width:7ch;text-align:right}.time .timehint{display:block}
+/* Параметры, записанные как реквизиты, а не как декорация. */
+.controls h2{margin:4px 0 8px}.controls .small{line-height:1.35}.fields{margin-top:12px;border-top:1px solid var(--rule)}.param{display:grid;grid-template-columns:minmax(0,1fr) 83px;column-gap:7px;align-items:center;border-bottom:1px solid var(--rule);padding:8px 0 2px}.param label{font-size:13px;font-weight:700;line-height:1.25}.param label small{display:block;font-weight:400;margin-top:3px}.param input[type=range]{grid-column:1/-1}.param-error{grid-column:1/-1;color:var(--red);font-size:12px}.param-error:empty{display:none}.settings{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}.settings label{display:grid;gap:3px;font-size:12px}.stepnote{margin:6px 0 9px;min-height:18px}.controlactions{margin-top:6px}.controlactions button{font-size:12px;padding:0 9px}.answer{border-top:3px double var(--rule);padding:16px 0 0}.answer h2{margin:4px 0 6px}.answer .verdict{font:500 26px/1.15 var(--serif);color:var(--accent);margin-bottom:7px;overflow-wrap:anywhere}.answer .verdict[data-negative=true]{color:var(--red)}.answer .explain{max-width:64ch}.answer .explain+p{margin-top:6px}.answer .actions{margin-top:10px}.answer details{margin-top:10px}.answer summary{display:list-item;cursor:pointer;min-height:44px;padding:10px 1px;color:var(--accent);font-weight:700}.formula{font:500 19px/1.48 var(--serif);padding:10px 12px;background:#a49d7515;border-block:1px solid var(--rule);overflow-wrap:anywhere}.formula p+p{margin-top:4px}.answer table,.comparison table{width:100%;border-collapse:collapse;font-size:13px}.answer td,.answer th,.comparison td,.comparison th{text-align:right;border-bottom:1px solid var(--rule);padding:8px 5px}.answer th:first-child,.answer td:first-child,.comparison th:first-child,.comparison td:first-child{text-align:left}.answer tr[data-current=true]{font-weight:700;background:#a49d7520}.answer .tablehint{margin-top:6px}.dialog-form{width:min(624px,calc(100% - 24px));max-height:calc(100% - 24px);overflow:auto;background:var(--paper);color:var(--ink);border:4px double var(--rule);padding:20px}.dialog-form::backdrop{background:#17282096}.dialog-form .fields{display:grid;grid-template-columns:1fr 1fr;gap:0 20px}.dialog-title{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}.dialog-title button{min-width:44px;font-size:19px}.dialog-title h2{margin-bottom:0}.ribbon{display:flex;gap:8px 14px;flex-wrap:wrap;align-items:center;font-size:13px}.ribbon span{white-space:nowrap}.ribbon b{font-family:var(--mono);font-size:12px}.ribbon .small{margin-left:auto}
+/* А. Рабочая книга: корешок, поле расчёта, постоянно видимый регистр. */
+.book{display:grid;grid-template-columns:190px minmax(0,1fr);background:var(--paper);border:1px solid #a6a18c}.bookrail{background:#213d32;color:#f8eed7;display:flex;flex-direction:column;justify-content:space-between;padding:21px 14px 14px;min-width:0}.bookrail .eyebrow,.bookrail .small{color:#e1d5b9}.bookrail .name{display:block;font:500 26px/1.02 var(--serif);margin:7px 0 27px}.bookrail .tasknav{margin:8px -4px 0}.bookrail .tasknav button{font-size:13px;border-bottom:1px solid #ffffff27}.bookrail .tasknav button[aria-pressed=true]{background:#e9ddbd;color:#213d32}.bookrail .tasknav button:not([aria-pressed=true]):hover{background:#ffffff21}.bookrail .tasknav i{opacity:.85}.rail-ornament{height:160px;width:100%;color:#e3c88b;opacity:.65}.rail-end{padding-top:12px;border-top:1px solid #e3c88b58}.bookpage{min-width:0;padding:22px 24px 12px}.booktitle{border-bottom:4px double var(--rule);padding-bottom:10px;display:flex;align-items:center;justify-content:space-between;gap:10px}.booktitle p{margin:5px 0 0}.bookwork{display:grid;grid-template-columns:minmax(0,1fr) 252px;gap:22px;margin-top:16px}.bookwork .plotwork{min-width:0}.bookwork .panelhead{margin:13px 0 0}.bookwork>.controls{background:#eeeadb;padding:12px;border:1px solid var(--rule);align-self:start}.bookpage .answer{margin-top:15px}.bookpage .answer h2{font-size:25px}
+/* Б. Архивное дело: индекс в переплёте, чтение слева, улика справа. */
+.file{--paper:#fcf8ee;--accent:#77333d;background:#e6dcce;border:1px solid #a99687;padding:0 22px 12px}.filemast{display:flex;align-items:center;justify-content:space-between;gap:15px;padding:13px 12px;border-bottom:1px solid #a99687}.filemast .stamp{height:73px;width:94px}.filemast .stamp b{background:#e6dcce}.filemast h1{font-size:clamp(34px,4vw,59px)}.filespread{display:grid;grid-template-columns:87px minmax(0,.82fr) minmax(0,1.18fr);min-width:0;margin-top:15px;align-items:stretch}.fileindex{padding:7px 8px 0 0}.fileindex .tasknav button{display:grid;gap:1px;justify-items:start;min-height:55px;padding:5px 3px;border-bottom:1px solid #a99687;font-size:11px}.fileindex .tasknav i{font-size:12px}.fileleaf,.fileplate{background:var(--paper);min-width:0;padding:19px 21px;border:1px solid #a99687}.fileleaf{position:relative;border-right:0;box-shadow:inset -10px 0 0 #e9dec94f}.fileleaf .answer{border:0;padding-top:0;min-height:242px}.fileleaf .answer h2{font-size:clamp(27px,3vw,43px);margin:6px 0 12px}.fileleaf .answer .verdict{font-size:clamp(23px,3vw,34px)}.fileleaf .ribbon{border-top:1px solid var(--rule);margin-top:17px;padding-top:12px;max-width:320px}.fileplate .metrics{margin-top:11px}.fileplate .metrics dd{font-size:clamp(18px,2.4vw,28px)}.fileplate h2{margin:4px 0 9px}.fileplate .chart{height:260px}.leafnav{border-top:1px solid var(--rule);margin-top:12px;padding-top:10px;justify-content:space-between}.file .footer{margin-top:13px}
+/* В. Печатный стол: исходник и проба на общей шкале, сверка строками. */
+.proof{--paper:#f7f4e8;--accent:#354935;background:#dfdfd1;border:1px solid #a4a391;padding:0 24px 12px}.proofmast{background:#303e30;color:#f8efda;margin:0 -24px;padding:15px 24px;display:flex;align-items:center;justify-content:space-between;gap:12px}.proofmast .eyebrow{color:#e9d8b7}.proofmast h1{font-size:clamp(34px,4vw,57px)}.proofmast .stamp{color:#e1cb96}.proofmast .stamp b{background:#303e30}.proofplaten{border-block:1px solid #969883;margin:12px 0;padding:6px 0;display:flex;justify-content:space-between;gap:4px 14px;flex-wrap:wrap;align-items:center}.proofplaten .ribbon{gap:4px 8px}.proofplaten .ribbon button{padding-inline:8px;border-color:#a1a48f;font-weight:500}.proofplaten .ribbon button b{margin-left:3px}.proofheading{display:flex;justify-content:space-between;align-items:end;gap:8px;flex-wrap:wrap;margin:11px 0}.proofheading .panelhead h2{font-size:26px}.plates{display:grid;grid-template-columns:1fr 1fr;gap:13px}.plate{background:var(--paper);border:1px solid #a09f87;position:relative;padding:11px 15px 4px;min-width:0}.plate:before,.plate:after{content:'+';font:15px var(--mono);position:absolute;color:#696d57;top:6px;right:7px}.plate:after{top:auto;bottom:2px;right:7px}.platehead{display:flex;align-items:baseline;gap:10px;border-bottom:3px double var(--rule);padding:1px 13px 6px 0}.plate .chart{height:203px}.plate .legend{min-height:24px}.proof .time{margin-top:2px}.proof .comparison{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:13px;padding:8px 0}.comparison table{background:var(--paper)}.comparison .answer{padding:8px 13px;border-top:1px solid #969883}.comparison .answer h2{font-size:24px}.comparison .answer .verdict{font-size:22px}.comparison tbody{font-family:var(--mono)}.proof .tasknav{display:flex;flex-wrap:wrap;border-block:1px solid #969883;margin-top:2px}.proof .tasknav button{width:auto;padding-inline:11px}.proof .footer{margin-top:10px}.joke-particles{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:100}.joke-particles i{position:absolute;top:-30px;left:var(--x);color:var(--c);animation:fall 1.45s ease-in both;animation-delay:var(--d);font:700 24px var(--serif)}@keyframes fall{to{transform:translate(4vw,110vh) rotate(350deg)}}
+@media(max-width:1400px){.stage{margin-inline:20px}}@media(max-width:1100px){.book{grid-template-columns:154px minmax(0,1fr)}.bookrail{padding-inline:11px}.bookpage{padding-inline:16px}.bookwork{grid-template-columns:minmax(0,1fr) 226px;gap:15px}.fileleaf,.fileplate{padding-inline:15px}.proof .comparison{grid-template-columns:.94fr 1.06fr}}
+@media(max-width:900px){.bookwork{grid-template-columns:minmax(0,1fr);gap:0}.book .inline-controls{display:none}.bookpage{padding-bottom:64px}.mobilebar{display:flex;position:fixed;z-index:4;bottom:0;left:0;right:0;background:#eae5d5;border-top:1px solid var(--rule);gap:8px;justify-content:center;align-items:center;padding:6px 10px max(6px,env(safe-area-inset-bottom))}.mobilebar [data-edit]{flex:1;max-width:280px}.mobilebar .linebtn{padding-inline:11px}.fileleaf .answer{min-height:0}.fileplate .chart{height:225px}}
+@media(max-width:720px){.chooser{padding:0 8px;justify-content:center}.chooser>span{display:none}.chooser div{width:100%;justify-content:center}.chooser button{white-space:normal;line-height:1.13;flex:1;padding:2px 6px}.chooser b{font-size:10px;margin-right:3px}.stage{margin:11px 9px 0}.book{display:block}.bookrail{padding:7px 10px 9px}.bookrail .rail-end,.bookrail .rail-bottom,.bookrail .rail-label,.bookrail .brand{display:none}.bookrail .tasknav{grid-template-columns:repeat(3,minmax(0,1fr));margin:0;gap:2px}.bookrail .tasknav button{padding:2px 5px;font-size:12px;gap:3px;border:1px solid #ffffff23}.bookrail .tasknav i{font-size:9px;min-width:12px}.bookpage{padding:12px 11px 66px}.booktitle .stamp{width:65px;height:63px}.stamp b{font-size:20px;padding:1px 5px}.booktitle{align-items:flex-start}.booktitle .eyebrow{font-size:10px}.booktitle p{font-size:12px}.booktitle h1{font-size:35px}.bookwork{margin-top:10px}.metrics>div{padding:7px 5px}.metrics dt{font-size:10px}.metrics dd{font-size:22px}.metrics small{font-size:9px}.chart{height:219px}.bookwork .panelhead{gap:6px;margin-top:8px}.panelhead h2{font-size:24px}.modes{gap:4px}.modes button{font-size:12px;padding-inline:7px}.time{gap:5px}.timehint{display:none!important}.bookpage .answer{margin-top:10px}.file{padding-inline:9px}.filemast{padding-inline:2px}.filemast .stamp{width:67px;height:63px}.filespread{grid-template-columns:minmax(0,1fr);margin-top:7px}.fileindex{padding:0 0 6px}.fileindex .tasknav{grid-template-columns:repeat(3,1fr)}.fileindex .tasknav button{display:flex;padding-inline:7px;gap:4px;min-height:44px}.fileleaf{border-right:1px solid #a99687;box-shadow:none}.fileplate{border-top:0}.fileplate,.fileleaf{padding:12px 9px}.proof{padding-inline:8px}.proofmast{margin-inline:-8px;padding:10px 9px}.proofmast .stamp{width:70px;height:68px}.proofplaten,.proofheading{margin-block:6px}.plates{gap:5px}.plate{padding-inline:4px}.platehead{display:block;padding-right:3px}.platehead h3{font-size:16px}.plate .chart{height:177px}.plate .legend{gap:3px;font-size:10px;line-height:1.1}.plate .legend svg{width:15px}.plate .chart-unit{font-size:10px}.proof .comparison{display:block}.comparison .answer{margin-top:8px;padding-inline:3px}.proof .tasknav{display:grid;grid-template-columns:repeat(3,1fr)}.proof .tasknav button{padding:0 3px;font-size:11px;gap:3px}.footer{margin-top:12px}.footer button{padding-inline:0}.dialog-form{padding:13px}.dialog-form .fields{gap:0 9px}.param{column-gap:3px}.dialog-form .param{grid-template-columns:1fr}.dialog-form .param input[type=text]{text-align:left}.dialog-form .param input[type=range]{grid-column:auto}}
+@media(max-width:370px){.metrics dd{font-size:19px}.booktitle .stamp{width:52px;height:52px}.booktitle h1{font-size:31px}.bookrail .tasknav button{font-size:11px}.time{grid-template-columns:auto minmax(0,1fr) auto}.dialog-form .fields{display:block}.proof .platehead h3{font-size:15px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:0s!important}}
+html{scrollbar-gutter:stable}.param{grid-template-columns:minmax(0,1fr) 80px;row-gap:2px}.param label{grid-column:1/-1}.param label small{display:inline;margin:0 0 0 5px;white-space:nowrap}.param input[type=text]{grid-column:2;grid-row:2}.param input[type=range]{grid-column:1;grid-row:2}.controlactions{gap:4px}.controlactions button{padding-inline:7px}.plotactions{margin-top:5px}.fileleaf .explain+.formula{margin-top:9px}.fileleaf .answer .verdict{max-width:23ch}.proofplaten .ribbon button:hover{border-color:var(--accent);box-shadow:inset 0 -2px var(--accent)}
+@media(max-width:900px){html{scroll-padding-bottom:72px}.book+.dialog-form{inset:auto 0 0;margin:0 auto;width:min(624px,100%);max-height:92dvh;border-bottom:0}.book+.dialog-form::backdrop{background:#17282080}}
+@media(max-width:720px){.booktitle{position:relative;display:block;padding-bottom:7px}.booktitle .eyebrow{max-width:calc(100% - 60px);min-height:26px}.booktitle h1{font-size:clamp(27px,8vw,34px);margin-top:3px}.booktitle .stamp{position:absolute;right:0;top:-3px;width:47px;height:40px}.booktitle .stamp b{font-size:15px}.book .chart{height:194px}.book figure{display:flex;flex-direction:column}.book [data-plot-note]{display:none}.dialog-form .param{grid-template-columns:minmax(0,1fr) 62px}.dialog-form .param label small{display:block;margin-left:0}.dialog-form .param input[type=text]{text-align:right;grid-column:2}.dialog-form .param input[type=range]{grid-column:1}}
+.dialog-title h2{font-size:clamp(25px,5.5vw,36px)}.editor-readout{margin-top:8px;padding:7px 0;border-top:1px solid var(--rule);font-size:13px}.editor-readout b{color:var(--accent)}
+.book{margin-top:16px}[hidden]{display:none!important}.plotactions [data-normal]{background:#e8dcc2}#print-report{display:none}
+/* On desktop this is a workspace, not a centered page mounted on a backdrop. */
+@media screen and (min-width:721px){
+ .stage{max-width:none;margin:0}
+ .book{margin:0;border:0;min-height:100dvh;background:var(--paper)}
+ .bookpage{padding-inline:clamp(20px,3vw,58px)}
+ .booktitle{padding-bottom:13px}
+ .booktitle h1{font-size:clamp(28px,3vw,44px);line-height:1.04}
+ .booktitle .stamp{width:clamp(47px,5vw,71px);height:clamp(47px,5vw,71px)}
+ .bookpage .answer .explain,.bookpage .answer [data-detail]{max-width:76ch}
+}
+@media screen and (min-width:1061px){
+ .book{display:grid;grid-template-columns:clamp(155px,14vw,234px) minmax(0,1fr)}
+ .bookrail{position:sticky;top:0;align-self:start;height:100dvh;overflow-y:auto;padding:21px clamp(11px,1.3vw,21px) 14px}
+ .bookrail .rail-bottom{margin-top:24px}
+ .bookpage{padding-top:22px}
+ .bookwork{grid-template-columns:minmax(0,1fr) clamp(220px,19vw,328px);gap:clamp(18px,2.4vw,48px)}
+ .bookwork .inline-controls{align-self:start;position:sticky;top:18px}
+ .book .chart{height:clamp(290px,49vh,540px)}
+ .chart text{font-size:12px}
+}
+@media screen and (min-width:721px) and (max-width:1060px){
+ .book{display:block}
+ .bookrail{padding:9px 20px;display:block}
+ .bookrail .rail-bottom,.bookrail .rail-label,.bookrail .brand{display:none}
+ .bookrail .tasknav{grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;margin:0}
+ .bookrail .tasknav button{padding-inline:6px;gap:4px;justify-content:center;text-align:center}
+ .bookpage{padding-top:14px}
+ .book .chart{height:clamp(258px,42vh,410px)}
+}
+@media screen and (min-width:1061px) and (max-height:730px){.bookwork .inline-controls{position:static}.book .chart{height:clamp(258px,46vh,350px)}}
+@media print{body{background:white!important}body:has(#print-report)>:not(#print-report){display:none!important}#print-report{display:block;color:#222}#print-report figure{break-inside:avoid;width:95%;margin:12px auto}#print-report svg[data-plot]{height:125px}#print-report .answer{break-inside:avoid;border-top:1px solid #aaa;margin-top:12px}#print-report .actions,#print-report select{display:none}}
+</style>
+</head>
+<body>
+<a class="skip" href="#workspace">К рабочему листу</a>
+<main id="workspace" tabindex="-1" class="stage"></main><div id="status" class="sr" role="status" aria-atomic="true"></div><div class="joke-particles" aria-hidden="true"></div>
+<script>
+'use strict';
+/* Одно численное ядро для всех композиций (K∗ = 1 млн ₽). */
+const base=Object.freeze({s:.35,delta:.1,A:3,K0:10}), alpha=.6,q=1-alpha,steps=[.25,.5,1,2],horizons=[10,20,30,40,50];
+const fields={s:['Реинвестирование','s','%',100,.01,1],delta:['Амортизация','δ','год⁻¹',2,.005,.01],A:['Производительность','A','млн ₽/год',20,.1,.1],K0:['Стартовый капитал','K₀','млн ₽',200,.25,1]};
+const cases={s:[.05,.35,.65],delta:[.05,.1,.25],A:[1.5,3,4.5],K0:[5,10,20]};
+const shell=document.querySelector('#workspace'), $=(s,r=shell)=>r.querySelector(s), $$=(s,r=shell)=>[...r.querySelectorAll(s)];
+const clamp=(v,l,h)=>Math.max(l,Math.min(h,v)), nf=new Map();
+function n(v,d=3){if(v!==0&&Math.abs(v)<.5*10**(-d))return scientific(v);if(!nf.has(d))nf.set(d,new Intl.NumberFormat('ru-RU',{maximumFractionDigits:d}));return nf.get(d).format(Object.is(v,-0)?0:v)}
+const sign=(v,d=3)=>v>0?'+'+n(v,d):n(v,d), formatStep=v=>n(v,3), editable=v=>String(v).replace('.',','), scientific=v=>v.toExponential(2).replace('.',',').replace('e-','e−');
+const display=(key,v)=>key==='s'?+(v*100).toFixed(2):v;
+function terms(t,x){return [x.K0**q*Math.exp(-q*x.delta*t),x.A*(x.delta?-Math.expm1(-q*x.delta*t)/x.delta:q*t)];}
+function exact(t,x){if(!x.K0)return 0;const [u,b]=terms(t,x);return (u+b*x.s)**(1/q);}
+function flows(k,x){const Y=x.A*k**alpha,I=x.s*Y,D=x.delta*k;return {K:k,Y,I,D};}
+function rhs(k,x){const {I,D}=flows(k,x);return I-D;}
+function advance(k,h,x,rk){const f=u=>rhs(u,x),a=f(k);if(!rk)return (1-h*x.delta)*k+h*x.s*x.A*k**alpha;const b=f(k+h*a/2),c=f(k+h*b/2),d=f(k+h*c);return k+h*(a+2*b+2*c+d)/6;}
+function integration(x,T,h){const data=[];let states=Array(6).fill(x.K0),prev=0;for(let i=0;i<=Math.ceil(T/h);i++){
+ const t=Math.min(T,i*h);if(i&&t===prev)break;
+ if(i)states=states.map((k,j)=>{const count=2**(j%3);for(let z=0;z<count;z++)k=advance(k,(t-prev)/count,x,j>=3);return k});
+ data.push({t,...flows(exact(t,x),x),e1:states[0],e2:states[1],e4:states[2],r1:states[3],r2:states[4],r4:states[5]});prev=t;
+}return data;}
+function target(x){const goal=3*x.K0,[u,b]=terms(5,x),required=x.K0&&b?(goal**q-u)/b:null;return {goal,required,possible:required!==null&&required<=1,k5:exact(5,x),kMax:exact(5,{...x,s:1})};}
+const state={p:{...base},T:10,h:1,t:10,mode:'K',task:1,study:'s',baseline:false,concept:'book',extended:false,normalTime:null};
+let data,old=null,formDialogReturn=null,rangeStart=null;
+const prefH=(x=state.p,prefer=state.h)=>[...steps].reverse().find(h=>h<=prefer&&h*x.delta<=1);
+const snapshot=()=>({p:{...state.p},T:state.T,h:state.h,t:state.t,extended:state.extended,normalTime:state.normalTime,mode:state.mode});
+const stash=()=>{old=snapshot()};
+function balanceAt(K,x){
+ if(K===0)return {share:null,direction:0};
+ const loss=x.delta*K**q, inflow=x.s*x.A, gap=inflow-loss, eps=16*Number.EPSILON*Math.max(inflow,loss);
+ return {share:x.A>0?loss/x.A:null,direction:Math.abs(gap)<=eps?0:Math.sign(gap)};
+}
+function equilibrium(x){
+ const B=x.s*x.A, d=x.delta;
+ if(!d||!B)return {k:null,t:null};
+ const u=B/d,k=u**(1/q);
+ if(!x.K0)return {k,t:null};
+ const edge=x.K0<k?.99:1.01;
+ const distance=Math.abs(x.K0/k-1);
+ if(distance<=.01+8*Number.EPSILON)return {k,t:0};
+ const u0=x.K0**q, goal=Math.abs(Math.expm1(q*Math.log(edge)));
+ // Solve |u(t)/u* − 1| = |edge^q − 1| on the same side of the limit.
+ const t=(Math.log(Math.abs(u0/u-1))-Math.log(goal))/(q*d);
+ return {k,t};
+}
+const viewT=()=>state.extended?Math.max(state.T,Math.ceil(equilibrium(state.p).t)):state.T;
+function exitExtension(){if(state.extended){state.extended=false;state.t=Math.min(state.T,state.normalTime??state.t);state.normalTime=null;}}
+function recalc(){if(state.extended&&!(equilibrium(state.p).t>0))exitExtension();state.t=Math.min(viewT(),state.t);const h=prefH();data={current:integration(state.p,state.T,h),base:integration(base,state.T,h),spot:flows(exact(state.t,state.p),state.p),baseSpot:flows(exact(state.t,base),base)};}
+const line=(label,key,color,dash='',marker='')=>({label,key,color,dash,marker});
+const capital=line('Точное решение','K','#22523e'), euler=line('Эйлер','e1','#933b47','9 5','square'), rk=line('РК4','r1','#275077','2 5','circle');
+function series(){if(state.extended)return [capital,line('Равновесие Kравн','equilibrium','#80501d','8 5')];if(state.mode==='flows')return [line('Доход Y','Y','#22523e'),line('Инвестиции I','I','#80501d','9 5','square'),line('Амортизация D','D','#933b47','2 5','triangle')];if(state.mode==='error')return [euler,rk];if(state.concept==='book'&&state.baseline)return [capital,line('Исходные условия','baseline','#80501d','9 5','square')];return [capital,euler,rk];}
+function yVal(row,key){if(state.mode==='error')return Math.abs(row.K-row[key]);return key==='baseline'?exact(row.t,base):key==='equilibrium'?equilibrium(state.p).k:row[key];}
+function sampled(x){return Array.from({length:121},(_,i)=>{const t=viewT()*i/120;return {t,...flows(exact(t,x),x)}})}
+function scaleFor(list,ss){const values=list.flatMap(rows=>ss.flatMap(l=>rows.map(r=>yVal(r,l.key)))),max=Math.max(...values);if(state.mode==='error'&&max>0){const peak=Math.ceil(Math.log10(max)-1e-12),positive=values.filter(v=>v>max*1e-13),floor=Math.min(peak-1,Math.max(peak-12,Math.floor(Math.log10(Math.min(...positive))))),stride=Math.max(1,Math.ceil((peak-floor)/4)),lower=10**floor,ticks=[0];for(let j=peak;j>=floor;j-=stride)ticks.push(10**j);const tf=v=>Math.log10(1+v/lower);return {ticks,top:tf(10**peak),tf};}
+ const raw=(max||1)/4,m=10**Math.floor(Math.log10(raw)),step=[1,2,2.5,5,10].find(d=>d*m>=raw*(1-1e-12))*m, count=Math.max(1,Math.ceil((max||1)/step-1e-12));return {ticks:Array.from({length:count+1},(_,i)=>step*i),top:count*step,tf:v=>v};}
+function marker(kind,x,y,c,r=3.3){const p=`fill="var(--paper)" stroke="${c}" stroke-width="1.7"`;return kind==='square'?`<rect x="${x-r}" y="${y-r}" width="${2*r}" height="${2*r}" ${p}/>`:kind==='triangle'?`<path d="M${x} ${y-r-1}l${r+1} ${2*r+1}h${-2*r-2}z" ${p}/>`:`<circle cx="${x}" cy="${y}" r="${r}" ${p}/>`;}
+function chartUnit(){return state.mode==='flows'?'млн ₽/год · время, годы':state.mode==='error'?'млн ₽ · логарифмическая шкала с нулём':'млн ₽ · время, годы';}
+function paint(){if(!data)return;const ss=series(), plots=$$('svg[data-plot]'), T=viewT();
+ const scale=scaleFor(state.extended?[sampled(state.p)]:[data.current],ss);
+ for(const svg of plots){const w=svg.clientWidth,h=svg.clientHeight;if(!w||!h)continue;const isBase=svg.dataset.plot==='base',xdata=isBase?base:state.p,rows=isBase?data.base:data.current,dense=sampled(xdata),left=w<230?(state.mode==='error'?44:31):state.mode==='error'?67:55,right=w<230?14:22,top=13,bot=h-27;
+ const X=t=>left+(w-left-right)*t/T,Y=v=>bot-(bot-top)*scale.tf(v)/scale.top,xx=X(state.t),K=flows(exact(state.t,xdata),xdata),labels=w<235?[0,T/2,T]:Array.from({length:6},(_,i)=>T*i/5);
+ const grid=scale.ticks.map(v=>{const y=Y(v);return `<path d="M${left},${y}H${w-right}" stroke="var(--grid)"/><text x="${left-6}" y="${y+4}" text-anchor="end">${v>0&&(v<.001||v>=10000)?(w<235?v.toExponential(0):scientific(v)):n(v,4)}</text>`;}).join('')+labels.map(v=>`<path d="M${X(v)} ${top}V${bot}" stroke="var(--grid)" stroke-dasharray="2 4"/><text x="${X(v)}" y="${bot+16}" text-anchor="middle">${n(v,1)}</text>`).join('');
+ const pts=(l,source)=>source.map(r=>`${X(r.t).toFixed(2)},${Y(yVal(r,l.key)).toFixed(2)}`).join(' ');
+ let area='';if(state.mode==='K')area=`<polygon points="${left},${bot} ${pts(capital,dense)} ${w-right},${bot}" fill="#22523e" opacity=".075"/>`;
+ const draw=ss.map(l=>{
+ const source=state.mode==='flows'||['K','baseline','equilibrium'].includes(l.key)?dense:rows,stride=Math.max(1,Math.ceil(source.length/7));
+ return `<polyline points="${pts(l,source)}" fill="none" stroke="${l.color}" stroke-width="${l===capital?2.75:1.75}" stroke-linejoin="round" stroke-dasharray="${l.dash}"/>`+(l.marker?source.filter((r,i)=>i%stride===Math.min(stride-1,l.marker==='circle'?1:0)).map(r=>marker(l.marker,X(r.t),Y(yVal(r,l.key)),l.color,w<235?2.5:3.1)).join(''):'');}).join('');
+ const selected=state.mode==='error'?'':ss.filter(l=>state.mode==='flows'||l.key==='K'||l.key==='baseline').map(l=>marker(l.marker||'circle',xx,Y(l.key==='baseline'?exact(state.t,base):K[l.key]),l.color,4.3)).join('');
+ svg.dataset.left=left;svg.dataset.right=right;svg.setAttribute('viewBox',`0 0 ${w} ${h}`);svg.setAttribute('aria-label',`${state.mode==='K'?'Капитал':state.mode==='flows'?'Денежные потоки':'Абсолютная погрешность'}, ${chartUnit()}${isBase?', исходные параметры':''}. Значения выбранного года приведены рядом.`);
+ svg.innerHTML=`${grid}${area}<path d="M${left} ${top}V${bot}H${w-right}" fill="none" stroke="var(--rule)"/><path d="M${xx} ${top}V${bot}" stroke="#745c39" stroke-dasharray="3 4"/>${draw}${selected}`;
+ }
+ const legend=ss.map(l=>`<span><svg viewBox="0 0 30 12" aria-hidden="true"><path d="M1 6H29" stroke="${l.color}" stroke-width="2" stroke-dasharray="${l.dash}"/>${l.marker?marker(l.marker,15,6,l.color,2.6):''}</svg>${l.label}</span>`).join('');
+ $$('[data-legend]').forEach(x=>x.innerHTML=legend);$$('[data-unit]').forEach(x=>x.textContent=chartUnit());
+ const hint=$('[data-plot-note]');if(hint)hint.textContent=state.extended?'Продлён точный график. Пунктир — предел, а не достигнутое значение. Численные методы и CSV остаются на обычном горизонте.':state.mode==='K'?(state.baseline&&state.concept==='book'?'Пунктир — исходные параметры на том же горизонте.':'РК4 почти совпадает с точным решением при малой погрешности.'):(state.mode==='error'?'Показан модуль отклонения от точного решения на узлах.':'Баланс I − D показывает изменение капитала за единицу времени.');
+}
+const tasks=['','Модель','Опыты','Рост','Равновесие','Цель ×3','Методы'];
+const titles=['','Баланс капитала','Один фактор за раз','Когда капитал растёт','Где вложения равны износу','Утроение за пять лет','Эйлер и РК4'];
+const questions=['','Из чего складывается капитал?','Что изменит один параметр?','Когда капитал растёт?','Где вложения равны износу?','Как утроить капитал за пять лет?','Насколько точны методы?'];
+function engraving(cls=''){return `<svg class="${cls}" viewBox="0 0 160 148" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width=".62">${Array.from({length:24},(_,i)=>`<ellipse cx="80" cy="74" rx="${52+i%2*4}" ry="24" transform="rotate(${i*7.5} 80 74)"/>`).join('')}<circle cx="80" cy="74" r="58"/><circle cx="80" cy="74" r="63" stroke-dasharray="1 2.7"/><path d="M13 74H0m147 0h13M80 10V0m0 138v10"/></g></svg>`;}
+const stamp=(mark)=>`<span class="stamp" aria-hidden="true">${engraving()}<b>${mark}</b></span>`;
+const taskButtons=()=>`<nav class="tasknav" aria-label="Задачи расчётной работы">${tasks.slice(1).map((x,i)=>`<button data-task="${i+1}" aria-pressed="false"><i>${i===5?'Δ':'0'+(i+1)}</i>${x}</button>`).join('')}</nav>`;
+const modes=()=>`<div class="modes" role="group" aria-label="Режим графика"><button data-mode="K" aria-pressed="false">Капитал</button><button data-mode="flows" aria-pressed="false">Потоки</button><button data-mode="error" aria-pressed="false">Погрешность</button></div>`;
+const graph=(key='current',hint=false)=>`<figure><div class="chart-unit" data-unit></div><svg data-plot="${key}" class="chart" role="img"></svg><figcaption class="legend" data-legend></figcaption>${hint?'<p class="small" data-plot-note></p>':''}</figure>`;
+const metrics=()=>`<dl class="metrics" aria-label="В выбранный год">${Object.entries({K:['Капитал · K','млн ₽'],Y:['Доход · Y','млн ₽/год'],I:['Вложения · I','млн ₽/год'],D:['Износ · D','млн ₽/год']}).map(([k,[label,unit]])=>`<div><dt>${label}</dt><dd data-spot="${k}"></dd><small>${unit}</small></div>`).join('')}</dl>`;
+const time=()=>`<div class="time"><label for="time">Год <small class="timehint">на графике</small></label><input id="time" data-time type="range" min="0" max="10" step="0.01"><output for="time" data-time-out></output></div>`;
+const editorButton=(label='Изменить параметры',cls='solid')=>`<button class="${cls}" data-edit>${label}</button>`;
+const reset=(cls='linebtn')=>`<button class="${cls}" data-reset>Сбросить</button>`;
+const ribbon=(asButtons=false)=>`<div class="ribbon" aria-label="Текущие параметры">${Object.entries(fields).map(([k,[name,sym,unit]])=>asButtons?`<button data-edit data-field="${k}" aria-label="Изменить: ${name}">${sym} <b data-ribbon="${k}"></b> ${unit}</button>`:`<span>${sym} <b data-ribbon="${k}"></b> ${unit}</span>`).join('')}</div>`;
+const answer=()=>`<section class="answer" aria-labelledby="answer-heading"><div class="eyebrow" data-folio></div><h2 id="answer-heading"></h2><div data-answer></div><details data-derive><summary></summary><div data-detail></div></details></section>`;
+const footer=()=>`<footer class="footer"><span>Учебная модель · не исторические данные и не финансовый прогноз</span><span class="actions"><button class="linebtn" data-csv>Скачать CSV</button><button class="linebtn" data-print>Печать разбора</button><button class="linebtn" data-joke>☢ Ядерная кнопка</button></span></footer>`;
+function controls(id,dialog=false){return `<section class="controls ${dialog?'':'inline-controls'}" aria-labelledby="${id}-heading">
+ ${dialog?`<header class="dialog-title"><div><div class="eyebrow">Регистр VII / Текущий сценарий</div><h2 id="${id}-heading">Параметры расчёта</h2></div><button data-close aria-label="Закрыть параметры">×</button></header>`:`<div class="eyebrow">Регистр VII / Параметры</div><h2 id="${id}-heading">Условия</h2>`}
+ <p class="small">Введите число или двигайте шкалу. Shift + стрелка — точный шаг шкалы.</p>${dialog?'<p class="editor-readout" data-editor-spot></p>':''}<div class="fields">${Object.entries(fields).map(([k,[label,sym,unit,max,step,coarse]])=>`<div class="param"><label for="${id}-${k}">${label} <wbr>${sym}<small>0–${n(max)} ${unit}</small></label><input type="text" inputmode="decimal" id="${id}-${k}" data-exact="${k}" aria-describedby="${id}-${k}-msg" aria-invalid="false" autocomplete="off" spellcheck="false" maxlength="16"><span id="${id}-${k}-msg" class="param-error" data-param-error="${k}"></span><input type="range" min="0" max="${max}" step="any" data-range="${k}" aria-label="${label}, ${unit}: шкала"></div>`).join('')}</div>
+ <div class="settings"><label>Горизонт <select data-horizon>${horizons.map(t=>`<option value="${t}">${t} лет</option>`).join('')}</select></label><label>Шаг h <select data-step aria-describedby="${id}-stepnote">${steps.map(h=>`<option value="${h}">${formatStep(h)} г.</option>`).join('')}</select></label></div>
+ <p data-stepnote id="${id}-stepnote" class="small stepnote"></p><div class="actions controlactions">${reset('')}<button data-undo>Отменить правку</button>${dialog?'<button class="solid" data-close>Готово</button>':''}</div>
+ </section>`;}
+const book=()=>`<div class="book"><aside class="bookrail"><div><div class="brand"><div class="eyebrow">Палата расчётов</div><span class="name">Расчётная<br>книга</span></div><div class="eyebrow rail-label">Оглавление</div>${taskButtons()}</div><div class="rail-bottom">${engraving('rail-ornament')}<div class="rail-end"><div class="serial">РГР / VII</div><div class="small">Дифференциальные<br>уравнения</div></div></div></aside><div class="bookpage">
+ <header class="booktitle"><div><div class="eyebrow">РГР по дифференциальным уравнениям · Вариант VII</div><h1>Динамика капитала</h1><p>Капитал предприятия при постоянных параметрах.</p></div>${stamp('VII')}</header>
+ <div class="bookwork"><div class="plotwork">${metrics()}<div class="panelhead"><h2 data-plot-title>Траектория</h2>${modes()}</div>${graph('current',true)}${time()}<div class="actions plotactions"><button data-baseline aria-pressed="false">Сверить с исходным</button><button data-normal hidden>Вернуть обычный график</button><span class="small" data-diff></span></div>${answer()}</div>${controls('page')}</div>
+ ${footer()}</div><div class="mobilebar">${editorButton('Параметры расчёта')}${reset()}</div></div>`;
+const equation=(...lines)=>`<div class="formula">${lines.map(x=>`<p>${x}</p>`).join('')}</div>`;
+const fModel=equation('Y = A · (K/K∗)<sup>α</sup>','I = s · Y; &nbsp; D = δ · K','K′ = I − D; &nbsp; K(0) = K₀');
+const fExact=equation('q = 1 − α; &nbsp; u = K<sup>q</sup>','B = sA/(K∗)<sup>α</sup>; &nbsp; u′ = q(B − δu)','δ &gt; 0: &nbsp; u(t) = K₀<sup>q</sup>e<sup>−qδt</sup> + (B/δ)(1 − e<sup>−qδt</sup>)','δ = 0: &nbsp; u(t) = K₀<sup>q</sup> + qBt','K(t) = u(t)<sup>1/q</sup>');
+const result=(headline,desc,more='',negative=false)=>`<p class="verdict" data-negative="${negative}">${headline}</p><p class="explain">${desc}</p>${more}`;
+function answers(){const {p,T,t,task,study}=state,{K,I,D,Y}=data.spot, section=$('[data-answer]'),derive=$('[data-derive]'),detail=$('[data-detail]');
+ const book=state.concept==='book',file=state.concept==='file';
+ $('[data-folio]').textContent=(file?'Лист дела':book?'Разбор задачи':'Примечание к оттиску')+' / '+(task===6?'Δ':'0'+task);
+ $('#answer-heading').textContent=file?questions[task]:titles[task];
+ const commit=(body,label,notes)=>{section.innerHTML=body;derive.hidden=!label;$('summary',derive).textContent=label||'';detail.innerHTML=notes||'';};
+ if(task===1)commit(result(`${n(K)} млн ₽ на отметке ${n(t,2)} г.`, `Чистое изменение капитала I − D: ${sign(I-D)} млн ₽/год.`,file?fModel:''),'Уравнение и точное решение',(file?'':fModel)+fExact+'<p class="small tablehint">K∗ = 1 млн ₽; α = 0,6. При K₀ = 0 выбираем решение без внешних вложений: K(t) ≡ 0.</p>');
+ if(task===2){const [label,sym,unit]=fields[study], set=[...new Set([...cases[study],p[study]])].sort((a,b)=>a-b), rows=set.map(v=>`<tr data-current="${v===p[study]}"><td>${n(display(study,v),3)} ${unit}${v===p[study]?' · сейчас':''}</td><td>${n(exact(T,{...p,[study]:v}))}</td></tr>`).join('');
+ commit(result(`Сравниваем K(${T})`,'Меняется только выбранный параметр. Остальные взяты из текущего сценария.',`<div class="actions"><label for="pick-study">Фактор</label><select id="pick-study" data-study>${Object.entries(fields).map(([k,[l,s]])=>`<option value="${k}" ${k===study?'selected':''}>${l} · ${s}</option>`).join('')}</select></div><table><thead><tr><th scope="col">${label} · ${sym}</th><th scope="col">K(${T}), млн ₽</th></tr></thead><tbody>${rows}</tbody></table>`),'Как сравнивать корректно?','<p>Сравнивайте на одной отметке горизонта. Размах результатов зависит от выбранного диапазона, а не только от чувствительности модели.</p>');}
+ if(task===3){
+ const start=balanceAt(p.K0,p), local=balanceAt(K,p), change=start.direction>0?'Капитал растёт':start.direction<0?'Капитал уменьшается':'Капитал стационарен';
+ const pct=v=>`${n(v*100,6)}%`, money=v=>v!==0&&Math.abs(v)<.000001?scientific(v):sign(v,6);
+ const intro=start.share===null?(p.K0===0?'При K₀ = 0 в этой модели капитал без внешнего старта остаётся нулевым.':'При A = 0 дохода нет: доля s не меняет траекторию.'): `Порог для старта: ${pct(start.share)} при K₀ = ${n(p.K0)} млн ₽. Выбрано s = ${pct(p.s)}.${start.share>1?' Рост при таком старте невозможен при s ≤ 100%.':''}`;
+ commit(result(change,intro,`<p><b>В выбранный год t = ${n(t,2)}:</b> I − D ≈ ${money(I-D)} млн ₽/год (I ≈ ${n(I,6)}, D ≈ ${n(D,6)}).</p>${local.share===null?'':`<p>Порог в этот момент: <b>${pct(local.share)}</b> при K(t) = ${n(K,6)} млн ₽. Он меняется вместе с K(t) и показывает, какая доля уравняла бы вложения и износ <em>при этом капитале</em>. На текущей траектории направление не меняется.</p>`}`,start.direction<0),'Правило знака',equation('I &gt; D → рост; &nbsp; I &lt; D → снижение','I = D → нулевая скорость','s<sub>крит</sub>(K) = δ(K∗)<sup>α</sup>K<sup>1−α</sup>/A','Для проверки старта подставляем K = K₀, а не K(t). При A = 0 сравниваем потоки напрямую.'));
+ }
+ if(task===4){const B=p.s*p.A,delta=p.delta,{k,t:near}=equilibrium(p);
+ const message=k!==null?`В этой точке I = D ≈ ${n(delta*k)} млн ₽/год. ${p.K0?'Капитал приближается к пределу, но не достигает его за конечное время, если не начал в этой точке.':'При нулевом старте траектория остаётся в нуле.'}`:!B&&!delta?'Вложения и амортизация равны нулю.':!delta?'При положительном старте без амортизации капитал растёт без предела.':!p.K0?'Положительного равновесия нет; капитал уже равен нулю.':'Без вложений капитал убывает к нулю.';
+ const help=near===null?'':near===0?'<p>Начальный капитал уже отличается от равновесия не более чем на 1%. Продлевать график не нужно.</p>':`<p>В пределах ±1% от равновесия через <b>${n(near,2)} г.</b> Необходимый горизонт: ${n(Math.max(T,Math.ceil(near)))} лет.</p><div class="actions"><button data-extend>${near>T?'Продлить график до ±1%':'Показать приближение к равновесию'}</button></div>`;
+ commit(result(k!==null?`${n(k)} млн ₽`:!B&&!delta?'Любой капитал стационарен':'Положительного равновесия нет',message,help),'Формула равновесия',equation('I = D','K<sub>равн</sub> = [sA / (δ(K∗)<sup>α</sup>)]<sup>1/(1−α)</sup>','Применима при sA &gt; 0 и δ &gt; 0. Ноль также стационарен.','Для кнопки: находим первое t, при котором |K(t) − K<sub>равн</sub>| ≤ 0,01K<sub>равн</sub>.'));
+ }
+ if(task===5){const x=target(p),hit=x.possible&&p.s+1e-14>=x.required, sv=x.possible?Math.min(100,Math.ceil(x.required*10000)/100):null;
+ const head=!p.K0?'Нет роста при нулевом старте':x.possible?`Порог ≈ ${n(100*x.required,6)}%`:'Недостижима при s ≤ 100%';
+ const desc=!p.K0?'K(5) = 0. Формальное равенство с 3K₀ не означает утроения капитала.':`K(5) = ${n(x.k5)} млн ₽ при s = ${n(100*p.s,2)}%. Цель: ${n(x.goal)} млн ₽. ${hit?'Цель выполнена.':'Цель не выполнена.'}`;
+ commit(result(head,desc,`${p.K0&&!x.possible?`<p>При s = 100%: ${n(x.kMax)} млн ₽. ${x.required===null?'A = 0: реинвестировать нечего.':`Расчётный порог: ${n(100*x.required,3)}%.`}</p>`:''}<div class="actions"><button data-goto5>К 5-му году</button><button data-apply ${x.possible?'':'disabled'}>${x.possible?`Поставить ${n(sv,2)}%`:'Поставить порог'}</button></div>`,!x.possible),'Откуда берётся порог?',equation('K(5) = 3K₀; &nbsp; q = 1 − α','s<sub>min</sub> = [(3K₀)<sup>q</sup> − K₀<sup>q</sup>e<sup>−5qδ</sup>] / C','δ &gt; 0: &nbsp; C = [A/(K∗)<sup>α</sup>] · (1 − e<sup>−5qδ</sup>)/δ','δ = 0: &nbsp; C = [A/(K∗)<sup>α</sup>] · 5q')+'<p class="small tablehint">Порог не зависит от текущего s: это искомая доля. При применении округляем вверх до 0,01 процентного пункта.</p>');}
+ if(task===6){const fmt=v=>v>0&&v<.001?scientific(v):n(v,6), h=prefH(), rows=[1,2,4].map(d=>({h:h/d,e:Math.max(...data.current.map(r=>Math.abs(r.K-r['e'+d]))),r:Math.max(...data.current.map(r=>Math.abs(r.K-r['r'+d])))}));
+ commit(result(rows[0].r<rows[0].e?'РК4 точнее на этом шаге':'Сравнение на общей сетке','Максимальный модуль ошибки на совпадающих узлах, млн ₽.',`<table><thead><tr><th scope="col">Шаг, лет</th><th scope="col">Эйлер</th><th scope="col">РК4</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${n(r.h,4)}</td><td>${fmt(r.e)}</td><td>${fmt(r.r)}</td></tr>`).join('')}</tbody></table><div class="actions"><button data-mode="error">Показать погрешность</button></div>`),'Как делим шаг?','<p>На каждом базовом интервале считаем 1, 2 или 4 подшага. Ошибку сравниваем с точным решением в концах базовых интервалов. Ограничение h·δ ≤ 1 защищает метод Эйлера от отрицательного капитала из-за износа.</p>');}
+}
+/* CONTROLLER */
+const setText=(selector,txt)=>$$(selector).forEach(el=>{el.textContent=txt});
+function announce(txt){document.getElementById('status').textContent=txt;}
+function clearError(input){input.setAttribute('aria-invalid','false');$(`[data-param-error="${input.dataset.exact}"]`,input.closest('.param')).textContent='';}
+function showError(input,txt){input.setAttribute('aria-invalid','true');$(`[data-param-error="${input.dataset.exact}"]`,input.closest('.param')).textContent=txt;announce(txt);}
+function sync({force=false}={}){
+ const {p,T,t}=state;
+ $$('[data-exact]').forEach(el=>{if(force||el!==document.activeElement&&el.getAttribute('aria-invalid')!=='true'){el.value=editable(display(el.dataset.exact,p[el.dataset.exact]));if(force)clearError(el);}});
+ $$('[data-range]').forEach(el=>{const k=el.dataset.range,v=display(k,p[k]);el.value=v;el.setAttribute('aria-valuetext',`${n(v,3)} ${fields[k][2]}`)});
+ $$('[data-step]').forEach(el=>{for(const opt of el.options)opt.disabled=+opt.value*p.delta>1;el.value=prefH()});
+ $$('[data-horizon]').forEach(el=>el.value=T);
+ setText('[data-stepnote]',prefH()<state.h?`Шаг снижен до ${n(prefH())} г.: h·δ ≤ 1.`:'Ограничение: h·δ ≤ 1.');
+ $$('[data-undo]').forEach(el=>{el.disabled=!old});
+ const time=$('[data-time]'), H=viewT();time.max=H;time.value=t;time.setAttribute('aria-valuetext',`${n(t,2)} г. из ${H}`);setText('[data-time-out]',n(t,2)+' / '+n(H,0));
+ for(const k of Object.keys(fields))setText(`[data-ribbon="${k}"]`,n(display(k,p[k]),3));
+ for(const k of ['K','Y','I','D']){setText(`[data-spot="${k}"]`,n(data.spot[k]));setText(`[data-base-spot="${k}"]`,n(data.baseSpot[k]));setText(`[data-delta="${k}"]`,sign(data.spot[k]-data.baseSpot[k]));}
+ const readout=$('[data-editor-spot]');if(readout)readout.innerHTML=`На отметке ${n(t,2)} г. <b>K = ${n(data.spot.K)} млн ₽</b> · I − D: ${sign(data.spot.I-data.spot.D)} млн ₽/год`;
+}
+function syncButtons(){
+ $$('[data-task]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.task===state.task)));
+ $$('.modes [data-mode]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===state.mode)));
+ const normal=$('[data-normal]');normal.hidden=!state.extended;const btn=$('[data-baseline]');btn.hidden=state.extended;if(btn){btn.setAttribute('aria-pressed',String(state.baseline&&state.mode==='K'));btn.textContent=state.baseline&&state.mode==='K'?'Убрать исходную линию':'Сверить с исходным';setText('[data-diff]',!state.extended&&state.baseline&&state.mode==='K'?`ΔK в выбранный год: ${sign(data.spot.K-data.baseSpot.K)} млн ₽`:'');}
+ setText('[data-plot-title]',state.concept==='proof'?state.mode==='K'?'Сверка капитала':state.mode==='flows'?'Сверка потоков':'Сверка погрешности':state.mode==='K'?'Траектория капитала':state.mode==='flows'?'Денежные потоки':'Ошибка методов');
+ if($('[data-prev]')){$('[data-prev]').disabled=state.task===1;$('[data-next]').disabled=state.task===6;}
+}
+function refresh(opts){const focus=document.activeElement, key=focus&&Object.keys(focus.dataset).find(k=>['apply','goto5','study','mode','extend'].includes(k)), local=key&&focus.closest('[data-answer]');
+ recalc();sync(opts);answers();syncButtons();paint();
+ if(local){const replacement=key==='mode'?$(`[data-mode="${focus.dataset[key]}"]`):$(`[data-${key}]`);if(replacement&&!replacement.disabled)replacement.focus({preventScroll:true});}
+}
+const observer=new ResizeObserver(()=>paint());
+function mount(){observer.disconnect();shell.innerHTML=book();refresh({force:true});$$('[data-plot]').forEach(svg=>observer.observe(svg));}
+function put(key,value,{record=true,sender=null,precision=true}={}){const [label,,unit,max,minStep,coarse]=fields[key],delta=precision?minStep:coarse,valueDisplay=+(Math.round(clamp(value,0,max)/delta)*delta).toFixed(6),v=+(key==='s'?valueDisplay/100:valueDisplay).toFixed(6);
+ if(state.p[key]!==v){if(record)stash();state.p[key]=v;}
+ if(sender){sender.value=editable(valueDisplay);clearError(sender);}else{$$(`[data-exact="${key}"]`).forEach(clearError);}
+ refresh();return valueDisplay;
+}
+function commitExact(el){const key=el.dataset.exact,[label,,unit,max]=fields[key],raw=el.value.trim(),v=/^[+]?(?:\d+(?:[.,]\d*)?|[.,]\d+)$/.test(raw)?Number(raw.replace(',','.')):NaN;
+ if(!Number.isFinite(v)||v<0||v>max){showError(el,`Введите число от 0 до ${n(max)} ${unit}.`);return false;}
+ const rounded=put(key,v,{sender:el});if(rounded!==v){const msg=`Округлено до ${n(rounded,3)} ${unit} по шагу поля.`;$(`[data-param-error="${key}"]`,el.closest('.param')).textContent=msg;announce(msg);}return true;
+}
+function setTime(value){state.t=Math.round(clamp(value,0,viewT())*100)/100;refresh();}
+function openEditor(btn){if($('dialog')?.open)return;const d=document.createElement('dialog');d.className='dialog-form';d.setAttribute('aria-labelledby','drawer-heading');d.innerHTML=controls('drawer',true);shell.append(d);formDialogReturn=btn;sync({force:true});
+ d.addEventListener('close',()=>{d.remove();formDialogReturn?.focus({preventScroll:true});formDialogReturn=null;},{once:true});d.showModal();(btn.dataset.field?$(`[data-exact="${btn.dataset.field}"]`,d):btn.textContent.includes('Горизонт')?$('[data-horizon]',d):$('[data-close]',d)).focus({preventScroll:true});}
+function setTask(id,b){if(id===state.task||id<1||id>6)return;state.task=id;$('[data-derive]').open=false;refresh();if(b?.disabled){const alt=$(id===1?'[data-next]':'[data-prev]');alt?.focus({preventScroll:true});}announce(`${tasks[id]}. ${$('[data-answer] .verdict').textContent}`);const heading=$('#answer-heading');if(state.concept==='book'&&matchMedia('(max-width:900px)').matches&&heading.getBoundingClientRect().bottom>innerHeight-65)heading.scrollIntoView({block:'center',behavior:'instant'});}
+function party(btn){const layer=document.querySelector('.joke-particles');announce('Печать поставлена. Расчёт не изменился.');btn.textContent='Печать поставлена';clearTimeout(btn.timer);btn.timer=setTimeout(()=>{btn.textContent='☢ Ядерная кнопка';layer.replaceChildren()},1650);if(!matchMedia('(prefers-reduced-motion: reduce)').matches)layer.innerHTML=Array.from({length:28},(_,i)=>`<i style="--x:${i*3.55}%;--c:${['#9b682b','#77333d','#22523e'][i%3]};--d:${i%5*.03}s">${i%2?'✦':'·'}</i>`).join('');}
+function reinit(){Object.assign(state,{p:{...base},T:10,h:1,t:10,extended:false,normalTime:null})}
+function historyChange(lbl){refresh({force:true});announce(lbl);}
+function clickAction(e){const b=e.target.closest('button');if(!b||b.disabled)return;const d=b.dataset;
+ if('mode' in d){if(d.mode!=='K')exitExtension();state.mode=d.mode;refresh();}
+ if('task' in d)setTask(+d.task,b);
+ if('prev' in d)setTask(state.task-1,b);
+ if('next' in d)setTask(state.task+1,b);
+ if('edit' in d)openEditor(b);
+ if('close' in d){const dlg=b.closest('dialog'),bad=$('[aria-invalid=true]',dlg);if(bad&&b.textContent==='Готово'){bad.focus();return;}dlg.close();}
+ if('undo' in d&&old){Object.assign(state,old);old=null;historyChange('Последняя правка отменена.');}
+ if('reset' in d){stash();reinit();historyChange('Исходные параметры и десятый год восстановлены.');}
+ if('baseline' in d){state.baseline=!(state.baseline&&state.mode==='K');state.mode='K';refresh();}
+ if('extend' in d&&equilibrium(state.p).t>0){stash();if(!state.extended)state.normalTime=state.t;state.extended=true;state.mode='K';state.t=viewT();refresh();
+  const heading=$('[data-plot-title]');heading.setAttribute('tabindex','-1');heading.focus({preventScroll:true});heading.scrollIntoView({block:'start',behavior:'instant'});announce(`График продлён до ${viewT()} лет.`);}
+ if('normal' in d){stash();exitExtension();refresh();$('[data-baseline]').focus({preventScroll:true});}
+ if('goto5' in d){exitExtension();setTime(5);}
+ if('csv' in d) exportCsv();
+ if('print' in d) printReport();
+ if('apply' in d){const x=target(state.p);if(x.possible){stash();exitExtension();state.t=5;const share=Math.min(100,Math.ceil(x.required*10000)/100);put('s',share,{record:false});announce(`Установлено ${n(share,2)} процента, выбран пятый год.`);}}
+ if('joke' in d)party(b);
+}
+function fieldChange(el){const d=el.dataset;if('exact' in d)commitExact(el);
+ if('horizon' in d){stash();exitExtension();const end=state.t===state.T;state.T=+el.value;state.t=end?state.T:Math.min(state.T,state.t);refresh();}
+ if('step' in d){if(+el.value*state.p.delta<=1){stash();state.h=+el.value;refresh();}}
+ if('study' in d){state.study=el.value;refresh();}
+}
+shell.addEventListener('click',clickAction);shell.addEventListener('change',e=>fieldChange(e.target));
+shell.addEventListener('input',e=>{const el=e.target,d=el.dataset;if('time' in d)setTime(+el.value);
+ if('exact' in d)clearError(el);
+ if('range' in d){if(!rangeStart){stash();}else if(rangeStart.el===el&&!rangeStart.changed){old=rangeStart.before;rangeStart.changed=true;}put(d.range,+el.value,{record:false,precision:true});}
+});
+shell.addEventListener('pointerdown',e=>{if(e.target.matches('[data-range]'))rangeStart={el:e.target,before:snapshot(),changed:false};});
+for(const ev of ['pointerup','pointercancel'])window.addEventListener(ev,()=>{rangeStart=null});
+shell.addEventListener('pointerup',e=>{const svg=e.target.closest('svg[data-plot]');if(!svg||e.button!==0)return;const r=svg.getBoundingClientRect(), l=+svg.dataset.left, rr=+svg.dataset.right;if(r.width>l+rr)setTime((e.clientX-r.left-l)/(r.width-l-rr)*viewT());});
+shell.addEventListener('keydown',e=>{const el=e.target,d=el.dataset;if('exact' in d&&e.key==='Enter'){e.preventDefault();commitExact(el);}
+ if('range' in d){const key=d.range,[,,,max,step,coarse]=fields[key],v=display(key,state.p[key]),dir={ArrowRight:1,ArrowUp:1,ArrowLeft:-1,ArrowDown:-1,PageUp:5,PageDown:-5};if(e.key in dir||['Home','End'].includes(e.key)){e.preventDefault();put(key,e.key==='Home'?0:e.key==='End'?max:v+dir[e.key]*(e.shiftKey?step:coarse));}}
+});
+function exportCsv(){
+ const cols=['t','K','Y','I','D','e1','e2','e4','r1','r2','r4'], header='t,K,Y,I,D,Euler_1,Euler_2,Euler_4,RK4_1,RK4_2,RK4_4';
+ const text='\ufeff'+[header,...data.current.map(row=>cols.map(k=>row[k]).join(','))].join('\r\n')+'\r\n';
+ const url=URL.createObjectURL(new Blob([text],{type:'text/csv;charset=utf-8'})), el=document.createElement('a');el.href=url;el.download='variant7.csv';el.click();setTimeout(()=>URL.revokeObjectURL(url),2000);
+}
+function printReport(){
+ const prev={...state}, report=document.createElement('section');report.id='print-report';
+ const title=document.createElement('h1');title.textContent='Динамика капитала · Вариант VII';report.append(title);
+ const params=document.createElement('p');params.textContent=`Исходные для расчёта: K₀ = ${n(state.p.K0)} млн ₽, A = ${n(state.p.A)} млн ₽/год, s = ${n(100*state.p.s,2)}%, δ = ${n(state.p.delta)} год⁻¹, шаг ${n(prefH())} г., горизонт ${state.T} лет.`;report.append(params);
+ const savedDerive=$('[data-derive]').open;
+ try {
+  state.extended=false;state.t=Math.min(state.T,state.t);state.baseline=false;recalc();
+  for(const mode of ['K','flows','error']){
+   state.mode=mode;paint();const fig=$('figure').cloneNode(true);fig.prepend(Object.assign(document.createElement('strong'),{textContent:{K:'Капитал',flows:'Денежные потоки',error:'Погрешность'}[mode]}));report.append(fig);
+  }
+  for(let i=1;i<=6;i++){state.task=i;answers();const section=$('.answer').cloneNode(true);for(const node of section.querySelectorAll('[id]'))node.removeAttribute('id');section.removeAttribute('aria-labelledby');section.querySelector('details').open=true;section.querySelectorAll('button').forEach(el=>el.remove());report.append(section);}
+  document.body.append(report);window.print();
+ } finally {report.remove();Object.assign(state,prev);refresh();$('[data-derive]').open=savedDerive;}
+}
+mount();
+</script>
+</body>
+</html>
