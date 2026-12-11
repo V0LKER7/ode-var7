@@ -1,5 +1,3 @@
-#!/usr/bin/env python3
-"""РГР по ОДУ, вариант 7. Денежная единица — млн руб., время — годы."""
 import argparse
 import csv
 import json
@@ -15,28 +13,24 @@ STUDY_VALUES = {
 
 
 def flows(k, p):
-    """Доход Y, инвестиции I и амортизация D."""
     y = p['A'] * (k / p['scale']) ** p['alpha']
     return y, p['s'] * y, p['delta'] * k
 
 
 def capital_rate(k, p):
-    """Правая часть ОДУ: K′ = I − D."""
     _, investment, depreciation = flows(k, p)
     return investment - depreciation
 
 
 def linear_terms(t, p):
-    """После замены u = K^q решение имеет вид u(t) = constant + coefficient·s."""
     q, delta = 1 - p['alpha'], p['delta']
     exponent = -q * delta * t
-    # expm1 сохраняет точность при вычислении 1 − exp(exponent) около нуля.
+
     gain = -expm1(exponent) / delta if delta else q * t
     return p['K0'] ** q * exp(exponent), gain * p['A'] / p['scale'] ** p['alpha']
 
 
 def exact_capital(t, p):
-    # Без внешнего старта выбираем решение K(t) = 0.
     if p['K0'] == 0:
         return 0.0
     constant, coefficient = linear_terms(t, p)
@@ -45,7 +39,7 @@ def exact_capital(t, p):
 
 def equilibrium_capital(p):
     if p['delta'] == 0 or p['s'] * p['A'] == 0:
-        return None  # Нет изолированного положительного равновесия.
+        return None
     ratio = p['s'] * p['A'] / (p['delta'] * p['scale'] ** p['alpha'])
     return ratio ** (1 / (1 - p['alpha']))
 
@@ -54,7 +48,7 @@ def tripling_target(p):
     goal = 3 * p['K0']
     constant, coefficient = linear_terms(5, p)
     if p['K0'] == 0:
-        required = 0.0  # Формальное равенство 0 = 3·0.
+        required = 0.0
     elif coefficient == 0:
         required = None
     else:
@@ -92,7 +86,6 @@ def validate(p, years, h):
 
 
 def numerical_capital(step, f, initial, times, parts):
-    """Разбиваем каждый интервал на parts частей, но сохраняем только общие узлы."""
     k = initial
     values = [k]
     for left, right in zip(times, times[1:]):
@@ -114,7 +107,6 @@ def one_factor_studies(years):
 
 def calculate(p, years=10, h=1):
     validate(p, years, h)
-    # Последний интервал может быть короче h; конечный узел — ровно years.
     steps = max(1, ceil(years / h))
     times = [j * h for j in range(steps) if j * h < years]
     times.append(years)
@@ -170,7 +162,9 @@ def print_report(p, data):
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(
+        description='РГР по ОДУ, вариант 7. Денежная единица — млн руб., время — годы.'
+    )
     for name, value in DEFAULTS.items():
         parser.add_argument('--' + name, type=float, default=value)
     parser.add_argument('--years', type=float, default=10, help='горизонт, лет')

@@ -1,5 +1,4 @@
-#!/usr/bin/env python3
-"""Independent 55-digit oracle and acceptance fixtures. No writes to application."""
+
 import argparse
 import json
 import math
@@ -94,7 +93,7 @@ def triple(p):
     hit = lambda s: capital(replace(p, s=s), FIVE) >= goal
     required = bisect(hit, ONE)
     possible = hit(ONE)
-    # Integer-grid search is independent of root and its representational rounding.
+
     applied = None
     if possible:
         lo, hi = 0, 10000
@@ -226,7 +225,7 @@ def check(p, case, py, observed=None):
             if required is not None:
                 close(r['target']['s_required'], required)
         else:
-            assert r['target']['feasible'] and r['target']['s_required'] == 0  # Formal 0 >= 0 only, not growth.
+            assert r['target']['feasible'] and r['target']['s_required'] == 0
     return dict(case=case, p={f.name:str(getattr(p,f.name)) for f in fields(P)},
                 s_start_pct=fmt_percent(s0), s_at_10_pct=fmt_percent(s10), derivative_start=rounded(dp0), derivative_at_10=rounded(dp10),
                 K5=rounded(k5), K10=rounded(k10), K5_at_s_max=rounded(kmax), K_eq=rounded(ke), t_near_1pct=rounded(time),
@@ -236,7 +235,9 @@ def check(p, case, py, observed=None):
 
 
 def main():
-    ap = argparse.ArgumentParser(description=__doc__)
+    ap = argparse.ArgumentParser(
+        description='Independent 55-digit oracle and acceptance fixtures. No writes to application.'
+    )
     ap.add_argument('--compare-python', metavar='SCRIPT')
     ap.add_argument('--compare-html', metavar='INDEX', help='execute Concept A math in Node, not browser UI')
     ap.add_argument('--json', action='store_true')
